@@ -75,6 +75,22 @@
       state.products = res[0] || [];
       state.cats = res[1] || [];
       state.settings = res[2] || [];
+      sortProducts();
+    });
+  }
+
+  /* نفس ترتيب المتجر: الأقسام بترتيبها، وبعدين المنتج جوه قسمه */
+  function sortProducts() {
+    var order = {};
+    state.cats.forEach(function (c, i) { order[c.id] = i; });
+    state.products.sort(function (a, b) {
+      var ca = order[a.category_id] == null ? 99 : order[a.category_id];
+      var cb = order[b.category_id] == null ? 99 : order[b.category_id];
+      if (ca !== cb) return ca - cb;
+      var sa = a.sort_order == null ? 99 : a.sort_order;
+      var sb = b.sort_order == null ? 99 : b.sort_order;
+      if (sa !== sb) return sa - sb;
+      return String(a.code).localeCompare(String(b.code));
     });
   }
 
@@ -359,6 +375,7 @@
         }
         return api('/rest/v1/products?select=*&order=sort_order.asc').then(function (all) {
           state.products = all || state.products;
+          sortProducts();
           sheet.remove();
           renderProducts();
           toast(isNew ? 'اتضاف المنتج ' + (saved ? saved.code : '') : 'اتحفظ التعديل');

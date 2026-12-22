@@ -143,7 +143,7 @@ window.PINKCOTTON = {
           return '<button type="button" class="size" data-pdp-size="' + n + '" aria-pressed="' + (n === 0) + '">' + s.label + '</button>';
         }).join('') + '</div>'
       + (p.opts ? '<div class="pdp-opt"><span class="pdp-opt-label">' + (p.optsTitle || 'اختيار') + '</span><div class="card-sizes">' + p.opts.map(function (o, n) {
-          return '<button type="button" class="size" data-pdp-opt="' + n + '" aria-pressed="' + (n === 0) + '">' + o.label + (o.add ? ' +' + money(o.add) : '') + '</button>';
+          return '<button type="button" class="size" data-pdp-opt="' + n + '" aria-pressed="' + (n === 0) + '">' + o.label + '</button>';
         }).join('') + '</div></div>' : '')
       + '<div class="pdp-buy"><span class="price" data-pdp-price></span>'
       + '<div class="qty qty-lg" data-qty><button type="button" data-qty-minus aria-label="قلل">−</button><span data-qty-val>1</span><button type="button" data-qty-plus aria-label="زود">+</button></div></div>'
@@ -168,7 +168,13 @@ window.PINKCOTTON = {
         b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-pdp-size')) === current));
       });
       root.querySelectorAll('[data-pdp-opt]').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-pdp-opt')) === currentOpt));
+        var n = Number(b.getAttribute('data-pdp-opt'));
+        var o = p.opts[n] || { label: '', add: 0 };
+        b.setAttribute('aria-pressed', String(n === currentOpt));
+        /* السعر النهائي لكل اختيار، مش الزيادة بس — عشان الاختيار يبقى واضح */
+        b.textContent = p.onRequest
+          ? o.label
+          : o.label + ' — ' + money(p.sizes[current].price + o.add) + ' ' + CFG.currency;
       });
     }
     paint();

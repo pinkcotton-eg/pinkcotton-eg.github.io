@@ -237,7 +237,7 @@
       return {
         name: p.name,
         code: p.code || '',
-        thumb: IMG + p.image,
+        thumb: /^https?:\/\//.test(p.image || '') ? p.image : IMG + p.image,
         label: s.label + (o ? ' — ' + o.label : ''),
         qty: l.qty,
         price: s.price + (o ? o.add : 0),

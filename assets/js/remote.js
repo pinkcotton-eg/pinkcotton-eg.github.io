@@ -20,7 +20,7 @@
     'duviyat': 'coverlet',
     'kafer-lehaf': 'kafer'
   };
-  var OPT_TITLE = { bed: 'الاستيك', kids: 'الاستيك', quilt: 'الوش', duvet: 'الوش', coverlet: 'الوش', kafer: 'الوش' };
+  var OPT_TITLE = { bed: 'الاستيك', kids: 'النوع', quilt: 'الوش', duvet: 'الوش', coverlet: 'الوش', kafer: 'الوش' };
 
   function get(path) {
     return fetch(URL + '/rest/v1/' + path, { headers: HEAD }).then(function (r) {
@@ -99,6 +99,19 @@
         row._catId = slugToLegacy[row.category_id] || 'bed';
         return mapProduct(row);
       }).filter(function (p) { return keep[p.cat]; });
+
+      /* ترتيب المتجر: ترتيب الأقسام الأول (ملايات، أطفال، لحف...)
+         وبعدين ترتيب المنتج جوه قسمه. ترتيب الظهور في اللوحة بيكتب
+         sort_order، فالتغيير بيظهر على الموقع من غير أي كود. */
+      var catOrder = {};
+      cats.forEach(function (c, i) { catOrder[c.id] = i; });
+      products.sort(function (a, b) {
+        var ca = catOrder[a.cat] == null ? 99 : catOrder[a.cat];
+        var cb = catOrder[b.cat] == null ? 99 : catOrder[b.cat];
+        if (ca !== cb) return ca - cb;
+        if (a.sort !== b.sort) return a.sort - b.sort;
+        return String(a.code).localeCompare(String(b.code));
+      });
 
       var settings = {};
       res[2].forEach(function (r) { settings[r.key] = r.value; });
