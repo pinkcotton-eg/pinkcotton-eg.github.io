@@ -32,6 +32,9 @@ window.PINKCOTTON = {
   function linePrice(p, sizeIdx, optIdx) {
     var s = p.sizes[sizeIdx] || p.sizes[0];
     var o = optOf(p, optIdx);
+    /* الاختيار ممكن يكون سعر نهائي (abs) زي ملاية واحدة بـ400،
+       أو زيادة على سعر المقاس (add) زي الاستيك +50. */
+    if (o && o.abs != null) return o.abs;
     return s.price + (o ? o.add : 0);
   }
   function priceHTML(p, sizeIdx, optIdx) {
@@ -140,10 +143,10 @@ window.PINKCOTTON = {
       + '<h1 class="pdp-name">' + p.name + '</h1>'
       + (p.code ? '<span class="pcode pcode-lg">' + p.code + '</span>' : '')
       + (p.desc ? '<p class="pdp-desc">' + p.desc + '</p>' : '')
-      + '<div class="card-sizes">' + p.sizes.map(function (s, n) {
+      + (p.sizes.length > 1 ? '<div class="card-sizes">' + p.sizes.map(function (s, n) {
           return '<button type="button" class="size" data-pdp-size="' + n + '" aria-pressed="' + (n === 0) + '">' + s.label + '</button>';
-        }).join('') + '</div>'
-      + (p.opts ? '<div class="pdp-opt"><span class="pdp-opt-label">' + (p.optsTitle || 'اختيار') + '</span><div class="card-sizes">' + p.opts.map(function (o, n) {
+        }).join('') + '</div>' : '')
+      + (p.opts && p.opts.length > 1 ? '<div class="pdp-opt"><span class="pdp-opt-label">' + (p.optsTitle || 'اختيار') + '</span><div class="card-sizes">' + p.opts.map(function (o, n) {
           return '<button type="button" class="size" data-pdp-opt="' + n + '" aria-pressed="' + (n === 0) + '">' + o.label + '</button>';
         }).join('') + '</div></div>' : '')
       + '<div class="pdp-buy"><span class="price" data-pdp-price></span>'
@@ -175,7 +178,7 @@ window.PINKCOTTON = {
         /* السعر النهائي لكل اختيار، مش الزيادة بس — عشان الاختيار يبقى واضح */
         b.textContent = p.onRequest
           ? o.label
-          : o.label + ' — ' + money(p.sizes[current].price + o.add) + ' ' + CFG.currency;
+          : o.label + ' — ' + money(linePrice(p, current, n)) + ' ' + CFG.currency;
       });
     }
     paint();
@@ -326,7 +329,7 @@ window.PINKCOTTON = {
       var p = findProduct(l.id);
       var s = p.sizes[l.size] || p.sizes[0];
       var o = (p.opts && p.opts[l.opt || 0]) || null;
-      var unit = p.onRequest ? 'x' : String(s.price + (o ? o.add : 0));
+      var unit = p.onRequest ? 'x' : String(linePrice(p, l.size, l.opt || 0));
       return [p.code || '', p.name, p.image || '', s.label, o ? o.label : '', String(l.qty), unit].join('~');
     });
     return head + '|' + rows.join('|');

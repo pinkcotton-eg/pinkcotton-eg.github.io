@@ -7,15 +7,17 @@
 <meta name="robots" content="noindex">
 <title>ملخص الطلب | PinkCotton</title>
 <meta name="theme-color" content="#cd9a90">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=41">
+<link rel="stylesheet" href="assets/css/style.css?v=43">
 <style>
   .ord{max-width:640px;margin:0 auto;padding:18px 16px 40px}
   .ord-head{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
-  .ord-head img{width:46px;height:46px;border-radius:12px}
+  .ord-head img{height:46px;width:auto;flex:0 0 auto}
   .ord-head b{font-size:17px;color:var(--heading)}
   .ord-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
   .ord-title{margin:0 0 2px;font-size:21px;color:var(--heading)}
@@ -45,9 +47,9 @@
 
 <header class="hdr">
   <div class="wrap">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="PinkCotton">
       <span class="brand-name">PinkCotton</span>
-      <img class="brand-logo" src="assets/img/logo-mark.png" alt="" width="48" height="48">
+      <img class="brand-logo" src="assets/img/logo-badge-192.png" alt="" width="192" height="175">
     </a>
     <div class="hdr-right">
       <button class="ico theme-btn" type="button" data-theme-btn aria-label="الوضع الليلي" aria-pressed="false" title="الوضع الليلي">
@@ -141,7 +143,7 @@
 
     var card = el('div', 'ord-card');
     var head = el('div', 'ord-head');
-    var logo = el('img'); logo.src = 'assets/img/logo.png'; logo.alt = 'PinkCotton';
+    var logo = el('img'); logo.src = 'assets/img/logo-badge-384.png'; logo.alt = '';
     head.appendChild(logo);
     head.appendChild(el('b', null, 'PinkCotton'));
     card.appendChild(head);

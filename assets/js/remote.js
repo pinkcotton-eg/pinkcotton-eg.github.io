@@ -41,6 +41,9 @@
 
   function optLine(s) {
     s = String(s);
+    /* "ملاية واحدة = 400" سعر نهائي، و"استيك + 50" زيادة على سعر المقاس */
+    var a = s.match(/^(.*?)\s*=\s*(\d+)\s*$/);
+    if (a) return { label: a[1].trim(), abs: parseInt(a[2], 10) };
     var m = s.match(/^(.*?)\s*\+\s*(\d+)\s*$/);
     if (m) return { label: m[1].trim(), add: parseInt(m[2], 10) };
     return { label: s.trim(), add: 0 };
