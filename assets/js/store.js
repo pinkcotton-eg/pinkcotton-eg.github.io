@@ -33,9 +33,22 @@ window.PINKCOTTON = {
     var s = p.sizes[sizeIdx] || p.sizes[0];
     var o = optOf(p, optIdx);
     /* الاختيار ممكن يكون سعر نهائي (abs) زي ملاية واحدة بـ400،
+       أو سعر لكل مقاس بالترتيب (absBySize) زي لحاف كبير/صغير،
        أو زيادة على سعر المقاس (add) زي الاستيك +50. */
+    if (o && o.absBySize && o.absBySize.length) {
+      var v = o.absBySize[sizeIdx];
+      if (v == null) v = o.absBySize[o.absBySize.length - 1];
+      return v;
+    }
     if (o && o.abs != null) return o.abs;
     return s.price + (o ? o.add : 0);
+  }
+  /* أقل سعر مقاس، عشان الكارت يقول «من» الرقم الصح */
+  function minSizePrice(p) {
+    var vals = (p.sizes || []).map(function (x) { return x.price; })
+      .filter(function (v) { return typeof v === 'number' && isFinite(v) && v > 0; });
+    if (vals.length) return Math.min.apply(null, vals);
+    return p.sizes && p.sizes[0] ? p.sizes[0].price : 0;
   }
   function priceHTML(p, sizeIdx, optIdx) {
     if (p.onRequest) return '<span class="ask">السعر على الواتساب</span>';
@@ -105,7 +118,7 @@ window.PINKCOTTON = {
     el.innerHTML = list.map(function (p) {
       return '<a class="mini" href="product.html?id=' + encodeURIComponent(p.id) + '">'
         + '<span class="mini-img"><img src="' + imgSrc(p.image) + '" alt="' + p.name + '" loading="lazy" width="300" height="375"></span>'
-        + '<b>' + p.name + '</b><span>' + (p.onRequest ? 'السعر على الواتساب' : 'من ' + money(p.sizes[0].price) + ' ' + CFG.currency) + '</span></a>';
+        + '<b>' + p.name + '</b><span>' + (p.onRequest ? 'السعر على الواتساب' : 'من ' + money(minSizePrice(p)) + ' ' + CFG.currency) + '</span></a>';
     }).join('');
   }
 

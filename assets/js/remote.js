@@ -41,9 +41,14 @@
 
   function optLine(s) {
     s = String(s);
-    /* "ملاية واحدة = 400" سعر نهائي، و"استيك + 50" زيادة على سعر المقاس */
-    var a = s.match(/^(.*?)\s*=\s*(\d+)\s*$/);
-    if (a) return { label: a[1].trim(), abs: parseInt(a[2], 10) };
+    /* "ملاية واحدة = 400" سعر نهائي، "وشين قطن = 1100/1000" سعر لكل مقاس
+       بالترتيب (كبير/صغير)، و"استيك + 50" زيادة على سعر المقاس */
+    var a = s.match(/^(.*?)\s*=\s*([\d\/]+)\s*$/);
+    if (a) {
+      var parts = a[2].split('/').map(function (x) { return parseInt(x, 10); });
+      if (parts.length > 1) return { label: a[1].trim(), absBySize: parts };
+      return { label: a[1].trim(), abs: parts[0] };
+    }
     var m = s.match(/^(.*?)\s*\+\s*(\d+)\s*$/);
     if (m) return { label: m[1].trim(), add: parseInt(m[2], 10) };
     return { label: s.trim(), add: 0 };
