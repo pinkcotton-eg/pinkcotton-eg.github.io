@@ -208,6 +208,22 @@ window.PINKCOTTON = {
       return Array.isArray(raw) ? raw.filter(function (l) { return findProduct(l.id); }) : [];
     } catch (e) { return []; }
   }
+  /* آخر طلب اتبعت — عشان الزبون يقدر يفتح ملخصه بعد ما السلة تتفرغ */
+  var LAST_KEY = 'pinkcotton_last_order_v1';
+  var DONE_WINDOW = 6 * 60 * 60 * 1000;
+
+  function readLast() {
+    try {
+      var v = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
+      if (!v || !v.link || !v.at) return null;
+      if (Date.now() - v.at > DONE_WINDOW) return null;
+      return v;
+    } catch (e) { return null; }
+  }
+  function writeLast(link) {
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ link: link, at: Date.now() })); } catch (e) {}
+  }
+
   function writeCart(items) {
     try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) {}
     paintCount();
@@ -340,6 +356,17 @@ window.PINKCOTTON = {
   function renderCart() {
     var items = readCart();
     if (!items.length) {
+      var last = readLast();
+      if (last) {
+        cartRoot.innerHTML = '<div class="cart-done">'
+          + '<div class="done-ico">✓</div>'
+          + '<h1>تم الطلب</h1>'
+          + '<p>الطلب اتبعت على واتساب. لو محتاج تشوفه تاني، افتح ملخص الطلب.</p>'
+          + '<a class="btn btn-primary" href="' + last.link + '">افتح ملخص الطلب</a>'
+          + '<a class="cart-continue" href="shop.html">→ روح للمنتجات</a>'
+          + '</div>';
+        return;
+      }
       cartRoot.innerHTML = '<div class="cart-empty"><div class="cart-empty-ico">🛍️</div>'
         + '<h1>السلة فاضية</h1><p>ضيف أي طقم يعجبك، وبعدين ابعت الطلب كله على واتساب مرة واحدة.</p>'
         + '<a class="btn btn-primary" href="shop.html">اتفرج على المنتجات</a></div>';
@@ -363,11 +390,34 @@ window.PINKCOTTON = {
       }).join('') + '</div>'
       + '<div class="cart-foot"><div class="cart-sum"><span>الإجمالي</span><b>' + (total > 0 ? money(total) + ' ' + CFG.currency : 'السعر على الواتساب') + '</b></div>'
       + (cartHasAsk() ? '<p class="cart-ask-note">فيه أصناف سعرها على الواتساب، وهنبعتلك سعرها في نفس المحادثة.</p>' : '')
-      + '<a class="order cart-order" href="' + cartWaUrl() + '" target="_blank" rel="noopener">' + WA_ICON + ' ابعت الطلب على واتساب</a>'
+      + '<a class="order cart-order" href="' + cartWaUrl() + '" target="_blank" rel="noopener" data-send-order>' + WA_ICON + ' ابعت الطلب على واتساب</a>'
       + '<a class="cart-continue" href="shop.html">→ كمّل تسوق</a></div>';
   }
 
+  /* بعد الإرسال: السلة تتفرغ والعداد ينزل صفر في نفس اللحظة.
+     لو المتصفح رفض يفتح واتساب (بيرجع null) بنسيب السلة زي ما هي. */
   document.addEventListener('click', function (e) {
+    var send = e.target.closest('[data-send-order]');
+    if (send) {
+      if (send.getAttribute('data-busy')) { e.preventDefault(); return; }
+      var url = cartWaUrl();
+      var win = null;
+      try { win = window.open(url, '_blank'); } catch (err) { win = null; }
+      if (!win) {
+        e.preventDefault();
+        toast('مقدرناش نفتح واتساب. السلة زي ما هي، جرب تاني.');
+        return;
+      }
+      e.preventDefault();
+      try { win.opener = null; } catch (err) {}
+      send.setAttribute('data-busy', '1');
+      writeLast(orderUrl());
+      writeCart([]);
+      renderCart();
+      paintCount();
+      window.scrollTo(0, 0);
+      return;
+    }
     var add = e.target.closest('[data-add]');
     if (add) {
       var box = add.closest('[data-product]') || add.closest('[data-pdp]');
