@@ -56,7 +56,10 @@
     return fetch(SUPABASE + '/auth/v1/token?grant_type=password', {
       method: 'POST',
       headers: { apikey: KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: password })
+      body: JSON.stringify({
+        email: String(email == null ? '' : email).trim(),
+        password: String(password == null ? '' : password).trim()
+      })
     }).then(function (r) {
       return r.json().then(function (b) {
         if (!r.ok) throw new Error(b.error_description || b.msg || b.message || 'بيانات الدخول مش مظبوطة.');
@@ -163,7 +166,9 @@
     var go = document.getElementById('go');
     function submit() {
       var em = document.getElementById('em').value.trim();
-      var pw = document.getElementById('pw').value;
+      /* اللصق على الموبايل بيجيب مسافة أو سطر جديد في الآخر،
+         وسوبابيز بترفض الباسورد بسببها. بنشيلها زي الإيميل. */
+      var pw = document.getElementById('pw').value.trim();
       if (!em || !pw) return renderLogin('اكتب الإيميل والباسورد.');
       go.disabled = true; go.textContent = 'بيحاول يدخل…';
       signIn(em, pw).then(function () {
