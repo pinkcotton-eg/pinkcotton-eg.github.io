@@ -17,6 +17,13 @@ window.PINKCOTTON = {
   var CATS = window.PINKCOTTON_CATEGORIES || [];
   var IMG = 'assets/img/';
 
+  /* photos come from the JSON file as "products/x.jpg" and from the database
+     either the same way or as a full storage URL. Both render. */
+  function imgSrc(v) {
+    v = String(v || '');
+    return /^https?:\/\//.test(v) ? v : IMG + v;
+  }
+
   function money(n) { return n.toLocaleString('en-US'); }
 
   /* المنتج ممكن يكون فيه اختيار تاني غير المقاس (استيك للملاية، وش قطن/قطيفة للحاف والكافر).
@@ -56,7 +63,7 @@ window.PINKCOTTON = {
     var link = 'product.html?id=' + encodeURIComponent(p.id);
     return '<article class="card" data-product="' + p.id + '">'
       + '<a class="card-media" href="' + link + '" aria-label="شوف صور ' + p.name + '">'
-      + '<img src="' + IMG + p.image + '" alt="' + p.name + '" loading="lazy" width="600" height="750">'
+      + '<img src="' + imgSrc(p.image) + '" alt="' + p.name + '" loading="lazy" width="600" height="750">'
       + (p.badge ? '<span class="badge">' + p.badge + '</span>' : '') + '</a>'
       + '<div class="card-body">'
       + '<span class="card-label">' + p.label + '</span>'
@@ -86,7 +93,7 @@ window.PINKCOTTON = {
 
   function mountCats(el) {
     el.innerHTML = CATS.map(function (c) {
-      return '<a class="cattile" href="shop.html#cat-' + c.id + '"><img src="' + IMG + c.image + '" alt="" loading="lazy" width="300" height="400"><span>' + c.name + '</span></a>';
+      return '<a class="cattile" href="shop.html#cat-' + c.id + '"><img src="' + imgSrc(c.image) + '" alt="" loading="lazy" width="300" height="400"><span>' + c.name + '</span></a>';
     }).join('');
   }
 
@@ -94,7 +101,7 @@ window.PINKCOTTON = {
     var list = PRODUCTS.filter(function (p) { return /\.jpg$/.test(p.image); }).slice(0, 8);
     el.innerHTML = list.map(function (p) {
       return '<a class="mini" href="product.html?id=' + encodeURIComponent(p.id) + '">'
-        + '<span class="mini-img"><img src="' + IMG + p.image + '" alt="' + p.name + '" loading="lazy" width="300" height="375"></span>'
+        + '<span class="mini-img"><img src="' + imgSrc(p.image) + '" alt="' + p.name + '" loading="lazy" width="300" height="375"></span>'
         + '<b>' + p.name + '</b><span>' + (p.onRequest ? 'السعر على الواتساب' : 'من ' + money(p.sizes[0].price) + ' ' + CFG.currency) + '</span></a>';
     }).join('');
   }
@@ -123,7 +130,7 @@ window.PINKCOTTON = {
     root.innerHTML = '<a class="pdp-back" href="shop.html">→ كل المنتجات</a>'
       + '<div class="pdp-grid">'
       + '<div class="pdp-gal"><div class="pdp-track" data-pdp-track>' + gal.map(function (g) {
-          return '<figure><img src="' + IMG + g + '" alt="' + p.name + '" width="820" height="820"></figure>';
+          return '<figure><img src="' + imgSrc(g) + '" alt="' + p.name + '" width="820" height="820"></figure>';
         }).join('') + '</div>'
       + (gal.length > 1 ? '<div class="pdp-dots" data-pdp-dots>' + gal.map(function (_, n) {
           return '<i class="' + (n === 0 ? 'on' : '') + '"></i>';
@@ -165,12 +172,14 @@ window.PINKCOTTON = {
       });
     }
     paint();
-    root.addEventListener('click', function (e) {
+    if (root.__pcPdp) root.removeEventListener('click', root.__pcPdp);
+    root.__pcPdp = function (e) {
       var b = e.target.closest('[data-pdp-size]');
       if (b) { current = Number(b.getAttribute('data-pdp-size')); paint(); return; }
       var o = e.target.closest('[data-pdp-opt]');
       if (o) { currentOpt = Number(o.getAttribute('data-pdp-opt')); paint(); }
-    });
+    };
+    root.addEventListener('click', root.__pcPdp);
     var track = root.querySelector('[data-pdp-track]');
     var dots = root.querySelector('[data-pdp-dots]');
     if (track && dots) {
@@ -304,7 +313,7 @@ window.PINKCOTTON = {
       + '<div class="cart-lines">' + items.map(function (l) {
         var p = findProduct(l.id);
         return '<div class="cart-line" data-line="' + lineKey(l.id, l.size, l.opt) + '">'
-          + '<a class="cart-thumb" href="product.html?id=' + encodeURIComponent(p.id) + '"><img src="' + IMG + p.image + '" alt="' + p.name + '" width="160" height="200"></a>'
+          + '<a class="cart-thumb" href="product.html?id=' + encodeURIComponent(p.id) + '"><img src="' + imgSrc(p.image) + '" alt="' + p.name + '" width="160" height="200"></a>'
           + '<div class="cart-info">'
           + '<a class="cart-name" href="product.html?id=' + encodeURIComponent(p.id) + '">' + p.name + '</a>'
           + '<span class="cart-size">مقاس ' + lineLabel(p, l.size, l.opt) + '</span>'
@@ -381,9 +390,22 @@ window.PINKCOTTON = {
     var grid = document.querySelector('[data-grid="shop"]');
     if (!bar || !grid) return;
     var chips = [{ id: 'all', name: 'كل المنتجات' }].concat(CATS);
-    bar.innerHTML = chips.map(function (c, i) {
-      return '<button type="button" class="chip" data-filter="' + c.id + '" aria-pressed="' + (i === 0) + '">' + c.name + '</button>';
-    }).join('');
+    function paintChips(current) {
+      bar.innerHTML = chips.map(function (c) {
+        return '<button type="button" class="chip" data-filter="' + c.id + '" aria-pressed="' + (c.id === current) + '">' + c.name + '</button>';
+      }).join('');
+    }
+    if (bar.getAttribute('data-init')) {
+      var on = bar.querySelector('.chip[aria-pressed="true"]');
+      var keep = on ? on.getAttribute('data-filter') : 'all';
+      if (!chips.some(function (c) { return c.id === keep; })) keep = 'all';
+      paintChips(keep);
+      grid.setAttribute('data-cat', keep);
+      mountGrid(grid);
+      return;
+    }
+    bar.setAttribute('data-init', '1');
+    paintChips('all');
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('.chip');
       if (!b) return;
@@ -399,7 +421,7 @@ window.PINKCOTTON = {
     }
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function boot() {
     document.querySelectorAll('[data-cats]').forEach(mountCats);
     document.querySelectorAll('[data-rail]').forEach(mountRail);
     document.querySelectorAll('[data-grid]').forEach(function (el) {
@@ -419,5 +441,56 @@ window.PINKCOTTON = {
     cartRoot = document.querySelector('[data-cart-page]');
     if (cartRoot) renderCart();
     paintCount();
-  });
+  }
+
+  function paintBrand() {
+    document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = CFG.brand; });
+    document.querySelectorAll('.brand-tag').forEach(function (el) { if (CFG.tagline) el.textContent = CFG.tagline; });
+    document.querySelectorAll('[data-delivery-note]').forEach(function (el) { if (CFG.delivery) el.textContent = CFG.delivery; });
+  }
+
+  /* بنعرض الملف المحلي على طول، وبعدين لو الداتابيز ردّت بنستبدل البيانات
+     ونعيد الرسم. كده الزبون مش بيشوف متجر فاضي ولا رسالة خطأ لو Supabase
+     اتأخرت أو وقعت — الصفحة بتفضل زي ما هي بالكتالوج المحلي. */
+  function refresh() {
+    paintBrand();
+    document.querySelectorAll('[data-cats]').forEach(mountCats);
+    document.querySelectorAll('[data-rail]').forEach(mountRail);
+    document.querySelectorAll('[data-grid]').forEach(function (el) {
+      if (el.getAttribute('data-grid') !== 'shop') mountGrid(el);
+    });
+    initShopFilters();
+    document.querySelectorAll('[data-wa-plain]').forEach(function (a) {
+      var msg = a.getAttribute('data-wa-plain') || ('مرحباً ' + CFG.brand + '، عايز أستفسر عن المنتجات.');
+      a.setAttribute('href', 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(msg));
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener');
+    });
+    var pageRoot = document.querySelector('[data-product-page]');
+    if (pageRoot) renderProductPage(pageRoot);
+    if (cartRoot) renderCart();
+    paintCount();
+  }
+
+  function start() {
+    boot();
+    var pending = window.PINKCOTTON_REMOTE ? window.PINKCOTTON_REMOTE() : null;
+    if (!pending) return;
+    pending.then(function (d) {
+      if (!d || !d.products || !d.products.length) return;
+      PRODUCTS = d.products;
+      if (d.categories && d.categories.length) CATS = d.categories;
+      var s = d.settings || {};
+      if (s.shop_name) CFG.brand = s.shop_name;
+      if (s.whatsapp_number) CFG.whatsapp = String(s.whatsapp_number).replace(/\D/g, '');
+      if (s.deposit_note) CFG.deposit = s.deposit_note;
+      if (s.delivery_note) CFG.delivery = s.delivery_note;
+      if (s.shop_tagline) CFG.tagline = s.shop_tagline;
+      window.PINKCOTTON_LIVE = true;
+      refresh();
+    }).catch(function () { /* الملف المحلي شغال، مفيش حاجة نعملها */ });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
