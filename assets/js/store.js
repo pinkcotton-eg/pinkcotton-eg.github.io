@@ -235,6 +235,9 @@ window.PINKCOTTON = {
   function lineKey(id, size, opt) { return id + '|' + size + '|' + (opt || 0); }
   function addLine(id, size, qty, opt) {
     opt = opt || 0;
+    /* أي إضافة بعد طلب مكتمل = طلب جديد: شاشة «تم الطلب» ولينك الملخص
+       بتتشال خالص، والسلة بتبدأ من الأول. */
+    try { localStorage.removeItem(LAST_KEY); } catch (e) {}
     var items = readCart();
     var hit = items.filter(function (l) { return l.id === id && l.size === size && (l.opt || 0) === opt; })[0];
     if (hit) { hit.qty = Math.min(99, hit.qty + qty); }
