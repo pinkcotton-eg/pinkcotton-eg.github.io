@@ -90,15 +90,6 @@
 <script src="assets/js/remote.js"></script>
 <script src="assets/js/store.js"></script>
 <script src="assets/js/order-image.js"></script>
-<script>
-/* the order button stays a normal wa.me link if this script or canvas is unavailable */
-document.addEventListener('click', function (e) {
-  var a = e.target.closest ? e.target.closest('.cart-order') : null;
-  if (!a || !window.pinkcottonOrderImage) return;
-  e.preventDefault();
-  window.pinkcottonOrderImage.send();
-});
-</script>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 </body>
 </html>
