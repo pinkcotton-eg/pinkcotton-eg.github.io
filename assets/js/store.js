@@ -332,77 +332,38 @@ window.PINKCOTTON = {
       }).join('') + '</div>'
       + '<div class="cart-foot"><div class="cart-sum"><span>الإجمالي</span><b>' + (total > 0 ? money(total) + ' ' + CFG.currency : 'السعر على الواتساب') + '</b></div>'
       + (cartHasAsk() ? '<p class="cart-ask-note">فيه أصناف سعرها على الواتساب، وهنبعتلك سعرها في نفس المحادثة.</p>' : '')
-      + '<button type="button" class="order cart-order" data-order-save>' + WA_ICON + ' احفظ صورة الطلب وابعتها على واتساب</button>'
-      + '<p class="order-after" data-order-after hidden></p>'
-      + '<button type="button" class="cart-share" data-order-share>أو ابعت الصورة الأول من خلال المشاركة</button>'
-      + '<p class="pdp-note">الزرار بيحفظ صورة الطلب في صور الموبايل، وبعدين يفتح واتساب على رقم المتجر برسالة فيها كل الأصناف والمقاسات والإجمالي. بنأكد المقاس واللون والدفع معاك على واتساب.</p>'
+      + '<a class="order cart-order" href="' + cartWaUrl() + '" target="_blank" rel="noopener">' + WA_ICON + ' ابعت الطلب على واتساب</a>'
+      + '<button type="button" class="cart-share" data-order-save>احفظ صورة الطلب</button>'
       + '<a class="cart-continue" href="shop.html">→ كمّل تسوق</a></div>';
   }
 
-  /* الزرار الأساسي: يحفظ صورة الطلب على الموبايل، وبعدين يفتح واتساب
-     على رقم المتجر بالرسالة كاملة. الصورة مش ممكن تتبعت لوحدها لرقم
-     من صفحة ويب، فالزبون بيرفقها من الصور في نفس المحادثة. */
-  function isPhone() {
-    return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-  }
-
-  function orderNote(msg, bad) {
-    var el = cartRoot && cartRoot.querySelector('[data-order-after]');
-    if (!el) return;
-    el.hidden = false;
-    el.className = 'order-after' + (bad ? ' bad' : '');
-    el.textContent = msg;
-  }
-
-  function saveOrderThenWhatsApp(btn) {
-    var url = cartWaUrl();
+  /* الزرار الأساسي لينك واتساب بالطلب كامل — خطوة واحدة.
+     الصورة بقت لينك صغير لوحده، بيعمل نسخة لللي عايزها. */
+  function saveOrderImage(btn) {
     var api = window.pinkcottonOrderImage;
-    var label = btn.innerHTML;
-    function openWa() {
-      if (isPhone()) {
-        window.location.href = url;
-      } else {
-        var a = document.createElement('a');
-        a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        document.body.appendChild(a); a.click(); a.remove();
-      }
-    }
-    if (!api || !api.build) {
-      openWa();
-      orderNote('الطلب مفتوح في واتساب على رقم المتجر بالتفاصيل كاملة.');
-      return;
-    }
+    if (!api || !api.build) { toast('الصورة مش متاحة على المتصفح ده.'); return; }
+    var label = btn.textContent;
     btn.disabled = true;
-    btn.innerHTML = 'بنجهز صورة الطلب…';
+    btn.textContent = 'بنجهز الصورة…';
     api.build().then(function (blob) {
       var fileUrl = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = fileUrl; a.download = 'pinkcotton-order.png';
+      a.href = fileUrl;
+      a.download = 'pinkcotton-order.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(fileUrl); }, 8000);
-      openWa();
-      orderNote(/iPad|iPhone|iPod/i.test(navigator.userAgent || '')
-        ? 'الصورة اتحفظت. في واتساب، اضغط المشبك وارفقها من الصور في نفس المحادثة. لو فتحت في تاب لوحدها، اضغط عليها مطوّل واختار «حفظ في الصور».'
-        : 'الصورة اتحفظت في صور الموبايل. في نفس محادثة واتساب، اضغط المشبك وارفقها من الصور.');
+      toast('صورة الطلب اتحفظت على جهازك');
     }).catch(function () {
-      openWa();
-      orderNote('مقدرناش نجهز الصورة، بس الطلب نفسه مفتوح في واتساب بالتفاصيل كاملة.', true);
+      toast('مقدرناش نجهز الصورة. الطلب نفسه بيتبعت من الزرار اللي فوق.');
     }).then(function () {
       btn.disabled = false;
-      btn.innerHTML = label;
+      btn.textContent = label;
     });
   }
 
   document.addEventListener('click', function (e) {
     var save = e.target.closest('[data-order-save]');
-    if (save) { e.preventDefault(); saveOrderThenWhatsApp(save); return; }
-    var share = e.target.closest('[data-order-share]');
-    if (share) {
-      e.preventDefault();
-      if (window.pinkcottonOrderImage && window.pinkcottonOrderImage.send) window.pinkcottonOrderImage.send();
-      else orderNote('المشاركة مش متاحة على المتصفح ده. استخدم الزرار اللي فوق.', true);
-      return;
-    }
+    if (save) { e.preventDefault(); saveOrderImage(save); return; }
     var add = e.target.closest('[data-add]');
     if (add) {
       var box = add.closest('[data-product]') || add.closest('[data-pdp]');
