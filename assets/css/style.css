@@ -146,7 +146,7 @@ button{font-family:inherit}
 .story .wrap{display:grid;gap:0;padding:0}
 .story-art{position:relative}
 .story-art picture{display:block}
-.story-art img{width:100%;height:250px;object-fit:cover;object-position:50% 24%}
+.story-art img{display:block;width:100%;height:auto}
 .story-txt{padding:26px 16px 30px}
 .story-txt h2{margin:0;font-size:24px;line-height:1.4;font-weight:800;color:#fff}
 .story-txt h2 em{font-style:normal;color:var(--on-brand)}
@@ -206,8 +206,7 @@ button{font-family:inherit}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
   .catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;overflow:visible}
   .cattile{width:100%}
-  .story .wrap{grid-template-columns:1fr 1fr;align-items:center}
-  .story-art img{height:420px}
+  .story .wrap{grid-template-columns:42% 58%;align-items:center}
   .story-txt{padding:40px 28px}
   .story-txt h2{font-size:32px}
   .steps{grid-template-columns:repeat(3,1fr);gap:24px;border:0;margin:0;padding:0}
