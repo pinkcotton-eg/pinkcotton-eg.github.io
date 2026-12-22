@@ -290,6 +290,11 @@ button{font-family:inherit}
 .cart-order:hover{background:var(--rose-dark)}
 .cart-order svg{width:18px;height:18px}
 .cart-order:disabled{opacity:.75}
+.cart-pending{background:#fdf3ee;border:1px solid #f0dcd2;border-radius:14px;padding:14px;margin-top:12px}
+.cart-pending b{display:block;font-size:15px;color:var(--plum);margin-bottom:4px}
+.cart-pending p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#5b4a45}
+.cart-pending .btn{width:100%;min-height:48px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:14.5px;color:#fff;background:var(--rose);cursor:pointer}
+.cart-cancel{display:block;width:100%;margin-top:10px;background:none;border:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);text-decoration:underline;cursor:pointer}
 .cart-mine{display:block;text-align:center;margin-top:12px;font-size:12.5px;color:var(--ink-2);text-decoration:underline}
 .cart-done{text-align:center;padding:34px 8px 10px}
 .done-ico{width:64px;height:64px;border-radius:50%;background:#e9f3ea;color:#2f7d43;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}

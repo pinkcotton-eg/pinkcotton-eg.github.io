@@ -227,6 +227,20 @@ window.PINKCOTTON = {
     if (list.length > ORDERS_MAX) list = list.slice(0, ORDERS_MAX);
     try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list)); } catch (e) {}
   }
+  /* طلب مستني تأكيد الزبون إنه بعته من واتساب */
+  var PENDING_KEY = 'pinkcotton_pending_v1';
+
+  function readPending() {
+    try {
+      var v = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+      return (v && v.link) ? v : null;
+    } catch (e) { return null; }
+  }
+  function writePending(entry) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(entry)); } catch (e) {}
+  }
+  function clearPending() { try { localStorage.removeItem(PENDING_KEY); } catch (e) {} }
+
   function doneAt() {
     var t = Number(localStorage.getItem(DONE_KEY) || 0);
     return (t && Date.now() - t < DONE_WINDOW) ? t : 0;
@@ -248,6 +262,7 @@ window.PINKCOTTON = {
     /* أي إضافة بعد طلب مكتمل = طلب جديد: شاشة «تم الطلب» ولينك الملخص
        بتتشال خالص، والسلة بتبدأ من الأول. */
     clearDone();
+    clearPending();
     var items = readCart();
     var hit = items.filter(function (l) { return l.id === id && l.size === size && (l.opt || 0) === opt; })[0];
     if (hit) { hit.qty = Math.min(99, hit.qty + qty); }
@@ -256,6 +271,7 @@ window.PINKCOTTON = {
   }
   function setQty(id, size, opt, qty) {
     opt = opt || 0;
+    clearPending();
     var items = readCart();
     items.forEach(function (l) {
       if (l.id === id && l.size === size && (l.opt || 0) === opt) l.qty = Math.max(0, Math.min(99, qty));
@@ -264,6 +280,7 @@ window.PINKCOTTON = {
   }
   function removeLine(id, size, opt) {
     opt = opt || 0;
+    clearPending();
     writeCart(readCart().filter(function (l) { return !(l.id === id && l.size === size && (l.opt || 0) === opt); }));
   }
   function cartCount() {
@@ -403,7 +420,14 @@ window.PINKCOTTON = {
       }).join('') + '</div>'
       + '<div class="cart-foot"><div class="cart-sum"><span>الإجمالي</span><b>' + (total > 0 ? money(total) + ' ' + CFG.currency : 'السعر على الواتساب') + '</b></div>'
       + (cartHasAsk() ? '<p class="cart-ask-note">فيه أصناف سعرها على الواتساب، وهنبعتلك سعرها في نفس المحادثة.</p>' : '')
-      + '<a class="order cart-order" href="' + cartWaUrl() + '" target="_blank" rel="noopener" data-send-order>' + WA_ICON + ' ابعت الطلب على واتساب</a>'
+      + (readPending()
+        ? '<div class="cart-pending">'
+          + '<b>واتساب اتفتح</b>'
+          + '<p>لسه محتاج تضغط «إرسال» جوه واتساب عشان الطلب يوصلنا.</p>'
+          + '<button type="button" class="btn btn-primary" data-order-confirm>أنا بعت الطلب</button>'
+          + '<button type="button" class="cart-cancel" data-order-cancel>رجعت ومبعتش — رجعني للسلة</button>'
+          + '</div>'
+        : '<a class="order cart-order" href="' + cartWaUrl() + '" target="_blank" rel="noopener" data-send-order>' + WA_ICON + ' ابعت الطلب على واتساب</a>')
       + '<a class="cart-continue" href="shop.html">→ كمّل تسوق</a>'
       + '<a class="cart-mine" href="orders.html">طلباتي</a></div>';
   }
@@ -427,7 +451,7 @@ window.PINKCOTTON = {
       send.setAttribute('data-busy', '1');
       var lines = readCart();
       var first = lines.length ? findProduct(lines[0].id) : null;
-      addOrder({
+      writePending({
         at: Date.now(),
         link: orderUrl(),
         pieces: lines.reduce(function (n, l) { return n + (l.qty || 0); }, 0),
@@ -435,11 +459,27 @@ window.PINKCOTTON = {
         title: first ? first.name : '',
         more: Math.max(0, lines.length - 1)
       });
-      setDone();
-      writeCart([]);
       renderCart();
-      paintCount();
-      window.scrollTo(0, 0);
+      return;
+    }
+    var confirmOrder = e.target.closest('[data-order-confirm]');
+    if (confirmOrder) {
+      var pending = readPending();
+      if (pending) {
+        addOrder(pending);
+        clearPending();
+        setDone();
+        writeCart([]);
+        paintCount();
+        renderCart();
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+    var cancelOrder = e.target.closest('[data-order-cancel]');
+    if (cancelOrder) {
+      clearPending();
+      renderCart();
       return;
     }
     var add = e.target.closest('[data-add]');
