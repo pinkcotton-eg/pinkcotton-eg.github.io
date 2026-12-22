@@ -139,6 +139,7 @@ window.PINKCOTTON = {
       + '<span class="card-label">' + p.label + '</span>'
       + '<h1 class="pdp-name">' + p.name + '</h1>'
       + (p.code ? '<span class="pcode pcode-lg">' + p.code + '</span>' : '')
+      + (p.desc ? '<p class="pdp-desc">' + p.desc + '</p>' : '')
       + '<div class="card-sizes">' + p.sizes.map(function (s, n) {
           return '<button type="button" class="size" data-pdp-size="' + n + '" aria-pressed="' + (n === 0) + '">' + s.label + '</button>';
         }).join('') + '</div>'
