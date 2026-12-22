@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>طلباتي | PinkCotton</title>
+<meta name="theme-color" content="#cd9a90">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .mine{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+  .mine h1{font-size:22px;color:var(--plum);margin:0 0 4px}
+  .mine .mine-sub{margin:0 0 16px;font-size:12px;color:var(--ink-2);line-height:1.7}
+  .ord-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);text-decoration:none;color:inherit}
+  .ord-row:active{background:#fdf7f4}
+  .ord-row .r-main{flex:1;min-width:0}
+  .ord-row .r-date{display:block;font-size:12px;color:var(--ink-2)}
+  .ord-row .r-title{display:block;font-size:14px;font-weight:700;color:var(--plum);margin-top:2px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ord-row .r-meta{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px}
+  .ord-row .r-total{font-size:14px;font-weight:800;color:var(--plum);white-space:nowrap}
+  .mine-empty{text-align:center;padding:30px 8px}
+  .mine-empty h2{font-size:18px;color:var(--plum);margin:0 0 6px}
+  .mine-empty p{font-size:13px;color:var(--ink-2);margin:0 0 16px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div class="ann">بنأكد المقاس واللون والسعر معاك على واتساب قبل التجهيز</div>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-name">PinkCotton</span>
+      <img class="brand-logo" src="assets/img/logo-mark.png" alt="" width="48" height="48">
+    </a>
+    <div class="hdr-right">
+      <a class="ico cart-link" href="cart.html" aria-label="السلة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="mine" id="mine">
+  <h1>طلباتي</h1>
+  <p class="mine-sub">الطلبات محفوظة على الموبايل ده بس — لو فتحت من جهاز تاني مش هتلاقيها.</p>
+  <div id="list"><p class="empty">بيتم التحميل…</p></div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="legal">
+      <span>الطلبات بتتأكد معاك على واتساب قبل التنفيذ.</span>
+      <span>© <span id="year">2026</span> PinkCotton</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var KEY = 'pinkcotton_orders_v1';
+  var list = document.getElementById('list');
+
+  function read() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Array.isArray(v) ? v.filter(function (o) { return o && o.link && o.at; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function money(n) { return Number(n).toLocaleString('en-US'); }
+
+  function piecesText(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'قطعة واحدة';
+    if (n === 2) return 'قطعتين';
+    if (n >= 3 && n <= 10) return n + ' قطع';
+    return n + ' قطعة';
+  }
+  function moreText(n) {
+    if (!n) return '';
+    if (n === 1) return ' · وصنف تاني';
+    if (n === 2) return ' · وصنفين';
+    if (n <= 10) return ' · و' + n + ' أصناف';
+    return ' · و' + n + ' صنف';
+  }
+
+  function dateTxt(ts) {
+    try {
+      return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+        + ' — ' + new Date(ts).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function empty() {
+    list.innerHTML = '<div class="mine-empty">'
+      + '<h2>مفيش طلبات لسه</h2>'
+      + '<p>أول ما تبعت طلب على واتساب، هتلاقيه هنا بصوره وسعره.</p>'
+      + '<a class="btn btn-primary" href="shop.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;text-decoration:none;padding:0 22px">اتفرج على المنتجات</a>'
+      + '</div>';
+  }
+
+  var orders = read();
+  if (!orders.length) { empty(); }
+  else {
+    list.innerHTML = '';
+    orders.forEach(function (o) {
+      var a = el('a', 'ord-row');
+      a.href = o.link;
+      var main = el('div', 'r-main');
+      main.appendChild(el('span', 'r-date', dateTxt(o.at)));
+      if (o.title) main.appendChild(el('span', 'r-title', o.title));
+      main.appendChild(el('span', 'r-meta', piecesText(o.pieces) + moreText(o.more)));
+      a.appendChild(main);
+      a.appendChild(el('span', 'r-total', o.total > 0 ? money(o.total) + ' جنيه' : 'على الواتساب'));
+      list.appendChild(a);
+    });
+  }
+
+  var y = document.getElementById('year');
+  if (y) y.textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

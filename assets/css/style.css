@@ -290,6 +290,7 @@ button{font-family:inherit}
 .cart-order:hover{background:var(--rose-dark)}
 .cart-order svg{width:18px;height:18px}
 .cart-order:disabled{opacity:.75}
+.cart-mine{display:block;text-align:center;margin-top:12px;font-size:12.5px;color:var(--ink-2);text-decoration:underline}
 .cart-done{text-align:center;padding:34px 8px 10px}
 .done-ico{width:64px;height:64px;border-radius:50%;background:#e9f3ea;color:#2f7d43;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .cart-done h1{font-size:23px;color:var(--plum);margin:0 0 6px}

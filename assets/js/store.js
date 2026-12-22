@@ -208,21 +208,31 @@ window.PINKCOTTON = {
       return Array.isArray(raw) ? raw.filter(function (l) { return findProduct(l.id); }) : [];
     } catch (e) { return []; }
   }
-  /* آخر طلب اتبعت — عشان الزبون يقدر يفتح ملخصه بعد ما السلة تتفرغ */
-  var LAST_KEY = 'pinkcotton_last_order_v1';
+  /* طلبات الزبون على الجهاز: كل طلب بيضاف للستة اللي في orders.html.
+     مفيش حساب ومفيش سيرفر، فالقائمة دي على الموبايل ده بس. */
+  var ORDERS_KEY = 'pinkcotton_orders_v1';
+  var DONE_KEY = 'pinkcotton_done_v1';
   var DONE_WINDOW = 6 * 60 * 60 * 1000;
+  var ORDERS_MAX = 30;
 
-  function readLast() {
+  function readOrders() {
     try {
-      var v = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
-      if (!v || !v.link || !v.at) return null;
-      if (Date.now() - v.at > DONE_WINDOW) return null;
-      return v;
-    } catch (e) { return null; }
+      var v = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+      return Array.isArray(v) ? v.filter(function (o) { return o && o.link && o.at; }) : [];
+    } catch (e) { return []; }
   }
-  function writeLast(link) {
-    try { localStorage.setItem(LAST_KEY, JSON.stringify({ link: link, at: Date.now() })); } catch (e) {}
+  function addOrder(entry) {
+    var list = readOrders();
+    list.unshift(entry);
+    if (list.length > ORDERS_MAX) list = list.slice(0, ORDERS_MAX);
+    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list)); } catch (e) {}
   }
+  function doneAt() {
+    var t = Number(localStorage.getItem(DONE_KEY) || 0);
+    return (t && Date.now() - t < DONE_WINDOW) ? t : 0;
+  }
+  function setDone() { try { localStorage.setItem(DONE_KEY, String(Date.now())); } catch (e) {} }
+  function clearDone() { try { localStorage.removeItem(DONE_KEY); } catch (e) {} }
 
   function writeCart(items) {
     try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) {}
@@ -237,7 +247,7 @@ window.PINKCOTTON = {
     opt = opt || 0;
     /* أي إضافة بعد طلب مكتمل = طلب جديد: شاشة «تم الطلب» ولينك الملخص
        بتتشال خالص، والسلة بتبدأ من الأول. */
-    try { localStorage.removeItem(LAST_KEY); } catch (e) {}
+    clearDone();
     var items = readCart();
     var hit = items.filter(function (l) { return l.id === id && l.size === size && (l.opt || 0) === opt; })[0];
     if (hit) { hit.qty = Math.min(99, hit.qty + qty); }
@@ -359,20 +369,20 @@ window.PINKCOTTON = {
   function renderCart() {
     var items = readCart();
     if (!items.length) {
-      var last = readLast();
-      if (last) {
+      if (doneAt()) {
         cartRoot.innerHTML = '<div class="cart-done">'
           + '<div class="done-ico">✓</div>'
           + '<h1>تم الطلب</h1>'
-          + '<p>الطلب اتبعت على واتساب. لو محتاج تشوفه تاني، افتح ملخص الطلب.</p>'
-          + '<a class="btn btn-primary" href="' + last.link + '">افتح ملخص الطلب</a>'
+          + '<p>الطلب اتبعت على واتساب. تقدر تلاقيه في «طلباتي».</p>'
+          + '<a class="btn btn-primary" href="orders.html">طلباتي</a>'
           + '<a class="cart-continue" href="shop.html">→ روح للمنتجات</a>'
           + '</div>';
         return;
       }
       cartRoot.innerHTML = '<div class="cart-empty"><div class="cart-empty-ico">🛍️</div>'
         + '<h1>السلة فاضية</h1><p>ضيف أي طقم يعجبك، وبعدين ابعت الطلب كله على واتساب مرة واحدة.</p>'
-        + '<a class="btn btn-primary" href="shop.html">اتفرج على المنتجات</a></div>';
+        + '<a class="btn btn-primary" href="shop.html">اتفرج على المنتجات</a>'
+        + '<a class="cart-mine" href="orders.html">طلباتي</a></div>';
       return;
     }
     var total = cartTotal();
@@ -394,7 +404,8 @@ window.PINKCOTTON = {
       + '<div class="cart-foot"><div class="cart-sum"><span>الإجمالي</span><b>' + (total > 0 ? money(total) + ' ' + CFG.currency : 'السعر على الواتساب') + '</b></div>'
       + (cartHasAsk() ? '<p class="cart-ask-note">فيه أصناف سعرها على الواتساب، وهنبعتلك سعرها في نفس المحادثة.</p>' : '')
       + '<a class="order cart-order" href="' + cartWaUrl() + '" target="_blank" rel="noopener" data-send-order>' + WA_ICON + ' ابعت الطلب على واتساب</a>'
-      + '<a class="cart-continue" href="shop.html">→ كمّل تسوق</a></div>';
+      + '<a class="cart-continue" href="shop.html">→ كمّل تسوق</a>'
+      + '<a class="cart-mine" href="orders.html">طلباتي</a></div>';
   }
 
   /* بعد الإرسال: السلة تتفرغ والعداد ينزل صفر في نفس اللحظة.
@@ -414,7 +425,17 @@ window.PINKCOTTON = {
       e.preventDefault();
       try { win.opener = null; } catch (err) {}
       send.setAttribute('data-busy', '1');
-      writeLast(orderUrl());
+      var lines = readCart();
+      var first = lines.length ? findProduct(lines[0].id) : null;
+      addOrder({
+        at: Date.now(),
+        link: orderUrl(),
+        pieces: lines.reduce(function (n, l) { return n + (l.qty || 0); }, 0),
+        total: cartTotal(),
+        title: first ? first.name : '',
+        more: Math.max(0, lines.length - 1)
+      });
+      setDone();
       writeCart([]);
       renderCart();
       paintCount();
