@@ -68,15 +68,15 @@ button{font-family:inherit}
 .hero-slides{position:absolute;inset:0;z-index:0}
 .hero-slide{position:absolute;inset:0;background-size:cover;background-position:50% 28%;background-repeat:no-repeat;opacity:0;transition:opacity .9s ease}
 .hero-slide.is-on{opacity:1}
-/* framing: slide 1 as v35, slide 2 print close-up, slide 3 pillows + print */
+/* framing: 1 cream floral (as v35), 2 his photo pillows + print, 3 navy tulip print close-up */
 .hero-slide:nth-child(1){background-position:50% 61.5%}
-.hero-slide:nth-child(2){background-size:200% auto;background-position:50% 76%}
-.hero-slide:nth-child(3){background-size:145% auto;background-position:50% 6%}
+.hero-slide:nth-child(2){background-size:145% auto;background-position:50% 6%}
+.hero-slide:nth-child(3){background-size:200% auto;background-position:50% 76%}
 @media (min-width:768px){
   .hero-slide{background-size:cover}
   .hero-slide:nth-child(1){background-position:50% 73%}
-  .hero-slide:nth-child(2){background-position:50% 75.5%}
-  .hero-slide:nth-child(3){background-position:50% 18%}
+  .hero-slide:nth-child(2){background-position:50% 18%}
+  .hero-slide:nth-child(3){background-position:50% 75.5%}
 }
 .hero-dots{position:absolute;top:14px;left:14px;display:flex;direction:ltr;gap:7px;z-index:3}
 .hero-dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.85);padding:0;background:rgba(51,12,23,.45);cursor:pointer;transition:width .25s,background .25s}
