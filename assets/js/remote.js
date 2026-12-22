@@ -78,7 +78,12 @@
       primary: !!p.is_featured,
       onRequest: !!p.price_on_request,
       sort: p.sort_order == null ? 0 : p.sort_order,
-      sizes: (p.sizes || []).map(function (s) { return { label: String(s), price: price }; }),
+      /* المقاس ممكن يحمل سعره: "160×200=600". لو مفيش سعر جنبه، ياخد سعر المنتج. */
+      sizes: (p.sizes || []).map(function (s) {
+        var m = String(s).match(/^(.*?)\s*=\s*(\d+)\s*$/);
+        if (m) return { label: m[1].trim(), price: parseInt(m[2], 10) };
+        return { label: String(s), price: price };
+      }),
       optsTitle: OPT_TITLE[cat] || 'الاختيار',
       opts: (p.elastic_options || []).map(optLine),
       gallery: photos,

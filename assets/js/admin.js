@@ -274,7 +274,7 @@
         }).join('') + '</select>'
       + '<div class="row" style="gap:12px"><div class="grow"><label>السعر (جنيه)</label><input id="f-price" inputmode="numeric" dir="ltr" value="' + esc(p && p.price != null ? p.price : '') + '"></div></div>'
       + '<div class="switch"><input type="checkbox" id="f-ask"' + (p && p.price_on_request ? ' checked' : '') + '><label for="f-ask" style="margin:0">السعر على الواتساب (من غير رقم)</label></div>'
-      + '<label>المقاسات (افصل بينهم بفاصلة)</label><input id="f-sizes" dir="ltr" value="' + esc(sizes) + '" placeholder="160×240، 180×240">'
+      + '<label>المقاسات (افصل بينهم بفاصلة) — وحط =السعر لو المقاس ليه سعر مختلف</label><input id="f-sizes" dir="ltr" value="' + esc(sizes) + '" placeholder="160×200=600، 180×200=600، 200×200=660">'
       + '<label>الاختيارات (الاستيك أو الوش) — +الزيادة على سعر المقاس، أو =السعر النهائي</label><input id="f-opts" value="' + esc(opts) + '" placeholder="من غير استيك، استيك على الجوانب +30، ملاية واحدة = 400">'
       + '<label>الصور</label><label class="pick"><input id="f-file" type="file" accept="image/*" multiple hidden><span>اختار صور من الجوال</span></label>'
       + '<div class="thumbs" id="thumbs"></div>'
