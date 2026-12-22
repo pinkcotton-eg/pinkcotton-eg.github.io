@@ -262,6 +262,35 @@ window.PINKCOTTON = {
     });
   }
 
+  /* ---------- رابط الطلب ----------
+     السلة بتتحول لرابط فيه كل حاجة: اسم المنتج، صورته، كوده، المقاس،
+     الاختيار، الكمية، سعر السطر، التاريخ، رقم الواتساب وسطر الدفع.
+     order.html بتقراه من الهاش وترسم الطلب من غير أي طلب على الداتابيز. */
+  function b64url(str) {
+    return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function orderPayload() {
+    var items = readCart();
+    var d = new Date();
+    var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var head = ['1', day, CFG.whatsapp, CFG.deposit || ''].join('|');
+    var rows = items.map(function (l) {
+      var p = findProduct(l.id);
+      var s = p.sizes[l.size] || p.sizes[0];
+      var o = (p.opts && p.opts[l.opt || 0]) || null;
+      var unit = p.onRequest ? 'x' : String(s.price + (o ? o.add : 0));
+      return [p.code || '', p.name, p.image || '', s.label, o ? o.label : '', String(l.qty), unit].join('~');
+    });
+    return head + '|' + rows.join('|');
+  }
+
+  function orderUrl() {
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+    return base + 'order.html#o=' + b64url(orderPayload());
+  }
+  window.pinkcottonOrderUrl = orderUrl;
+
   /* order message: one WhatsApp message for the whole cart */
   function buildOrderMessage() {
     var items = readCart();
@@ -284,12 +313,14 @@ window.PINKCOTTON = {
       var short = p.name.indexOf('—') > -1 ? p.name.split('—').pop().trim() : p.name;
       return '• ' + short + (p.code ? ' [' + p.code + ']' : '') + ' ' + lineLabel(p, l.size, l.opt) + ' × ' + l.qty;
     }
-    var full = head + '\n' + items.map(lineFull).join('\n') + '\n' + tail;
-    if (encodeURIComponent(full).length <= 3000) return full;
-    var short = head + '\n' + items.map(lineShort).join('\n') + '\n' + tail;
-    if (encodeURIComponent(short).length <= 3000) return short;
+    var link = 'الطلب بالصور: ' + orderUrl();
+    function fit(text) { return encodeURIComponent(text).length <= 3000; }
+    var full = head + '\n' + items.map(lineFull).join('\n') + '\n' + tail + '\n' + link;
+    if (fit(full)) return full;
+    var short = head + '\n' + items.map(lineShort).join('\n') + '\n' + tail + '\n' + link;
+    if (fit(short)) return short;
     return head + '\n' + items.length + ' أصناف، إجمالي ' + totalTxt + '\n'
-      + 'التفاصيل في السلة على الموقع\nالدفع: ' + CFG.deposit;
+      + 'الدفع: ' + CFG.deposit + '\n' + link;
   }
   function cartWaUrl() {
     return 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(buildOrderMessage());
@@ -333,37 +364,10 @@ window.PINKCOTTON = {
       + '<div class="cart-foot"><div class="cart-sum"><span>الإجمالي</span><b>' + (total > 0 ? money(total) + ' ' + CFG.currency : 'السعر على الواتساب') + '</b></div>'
       + (cartHasAsk() ? '<p class="cart-ask-note">فيه أصناف سعرها على الواتساب، وهنبعتلك سعرها في نفس المحادثة.</p>' : '')
       + '<a class="order cart-order" href="' + cartWaUrl() + '" target="_blank" rel="noopener">' + WA_ICON + ' ابعت الطلب على واتساب</a>'
-      + '<button type="button" class="cart-share" data-order-save>احفظ صورة الطلب</button>'
       + '<a class="cart-continue" href="shop.html">→ كمّل تسوق</a></div>';
   }
 
-  /* الزرار الأساسي لينك واتساب بالطلب كامل — خطوة واحدة.
-     الصورة بقت لينك صغير لوحده، بيعمل نسخة لللي عايزها. */
-  function saveOrderImage(btn) {
-    var api = window.pinkcottonOrderImage;
-    if (!api || !api.build) { toast('الصورة مش متاحة على المتصفح ده.'); return; }
-    var label = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'بنجهز الصورة…';
-    api.build().then(function (blob) {
-      var fileUrl = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = fileUrl;
-      a.download = 'pinkcotton-order.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(fileUrl); }, 8000);
-      toast('صورة الطلب اتحفظت على جهازك');
-    }).catch(function () {
-      toast('مقدرناش نجهز الصورة. الطلب نفسه بيتبعت من الزرار اللي فوق.');
-    }).then(function () {
-      btn.disabled = false;
-      btn.textContent = label;
-    });
-  }
-
   document.addEventListener('click', function (e) {
-    var save = e.target.closest('[data-order-save]');
-    if (save) { e.preventDefault(); saveOrderImage(save); return; }
     var add = e.target.closest('[data-add]');
     if (add) {
       var box = add.closest('[data-product]') || add.closest('[data-pdp]');

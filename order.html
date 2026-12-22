@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ملخص الطلب | PinkCotton</title>
+<meta name="theme-color" content="#cd9a90">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .ord{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+  .ord-head{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
+  .ord-head img{width:46px;height:46px;border-radius:12px}
+  .ord-head b{font-size:17px;color:var(--plum)}
+  .ord-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .ord-title{margin:0 0 2px;font-size:21px;color:var(--plum)}
+  .ord-date{margin:0 0 14px;font-size:12.5px;color:var(--ink-2)}
+  .ord-line{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .ord-line:first-of-type{border-top:0}
+  .ord-thumb{flex:0 0 74px;width:74px;height:92px;border-radius:12px;overflow:hidden;background:var(--cream-2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-2);text-align:center}
+  .ord-thumb img{width:100%;height:100%;object-fit:cover}
+  .ord-info{flex:1;min-width:0}
+  .ord-name{display:block;font-size:14px;font-weight:700;color:var(--plum);line-height:1.5}
+  .ord-meta{display:block;font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.6}
+  .ord-code{display:inline-block;font-size:11.5px;color:var(--rose);font-weight:700;margin-top:4px;letter-spacing:.3px}
+  .ord-price{font-size:13.5px;font-weight:800;color:var(--plum);margin-top:6px;display:block}
+  .ord-sum{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);margin-top:6px;padding-top:14px}
+  .ord-sum span{font-size:13.5px;color:var(--ink-2)}
+  .ord-sum b{font-size:20px;color:var(--plum)}
+  .ord-note{font-size:12px;color:var(--ink-2);line-height:1.7;margin:10px 0 0}
+  .ord-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;min-height:52px;border-radius:14px;background:var(--rose);color:#fff;font-weight:800;font-size:15px}
+  .ord-btn svg{width:19px;height:19px}
+  .ord-back{display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--ink-2);text-decoration:underline}
+  .ord-bad{text-align:center;padding:36px 8px}
+  .ord-bad h1{font-size:19px;color:var(--plum);margin:0 0 8px}
+  .ord-bad p{font-size:13.5px;color:var(--ink-2);margin:0 0 16px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-name">PinkCotton</span>
+      <img class="brand-logo" src="assets/img/logo-mark.png" alt="" width="48" height="48">
+    </a>
+  </div>
+</header>
+
+<main class="ord" id="ord">
+  <p class="empty">بيتم تحميل الطلب…</p>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="legal">
+      <span>ملخص الطلب ده بيتفتح من اللينك اللي جوه رسالة الواتساب، وبيتأكد معاك قبل التنفيذ.</span>
+      <span>© <span id="year">2026</span> PinkCotton</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.getElementById('ord');
+  var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.7.1-.3-.2-1.2-.5-2.3-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3 1 2.7.8 3.2.7.5 0 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.2-.3-.2-.6-.4z"/><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.9L2.2 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.6a7.9 7.9 0 0 1-4-1.1l-.3-.2-3 .8.8-2.9-.2-.3a7.9 7.9 0 1 1 6.7 3.7z"/></svg>';
+
+  function bad() {
+    root.innerHTML = '<div class="ord-card ord-bad">'
+      + '<h1>الطلب مش مظبوط</h1>'
+      + '<p>اللينك ناقص أو اتغيّر. ابعت الطلب تاني من السلة على الموقع.</p>'
+      + '<a class="ord-btn" href="shop.html" style="text-decoration:none">روح للمنتجات</a>'
+      + '</div>';
+  }
+
+  function unb64url(str) {
+    str = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (str.length % 4) str += '=';
+    return decodeURIComponent(escape(atob(str)));
+  }
+
+  function parse() {
+    var raw = (location.hash || '').replace(/^#/, '');
+    var m = raw.match(/(?:^|&)o=([^&]+)/);
+    if (!m) return null;
+    var txt;
+    try { txt = unb64url(m[1]); } catch (e) { return null; }
+    var parts = txt.split('|');
+    if (parts.length < 4 || parts[0] !== '1') return null;
+    var head = { date: parts[1], wa: parts[2], deposit: parts[3] };
+    var items = parts.slice(4).map(function (row) {
+      var f = row.split('~');
+      if (f.length < 7) return null;
+      var qty = Number(f[5]);
+      if (!qty || qty < 1) return null;
+      return {
+        code: f[0],
+        name: f[1],
+        photo: f[2],
+        size: f[3],
+        opt: f[4],
+        qty: qty,
+        unit: f[6] === 'x' ? null : Number(f[6])
+      };
+    });
+    if (!items.length || items.some(function (x) { return !x; })) return null;
+    if (!/^\d+$/.test(head.wa || '')) return null;
+    return { head: head, items: items };
+  }
+
+  function money(n) { return Number(n).toLocaleString('en-US'); }
+
+  function imgSrc(p) {
+    if (!p) return '';
+    return /^https?:\/\//.test(p) ? p : 'assets/img/' + String(p).replace(/^\.?\//, '').replace(/^assets\/img\//, '');
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function render(data) {
+    var items = data.items;
+    var known = items.filter(function (i) { return i.unit != null; });
+    var total = known.reduce(function (n, i) { return n + i.unit * i.qty; }, 0);
+    var hasAsk = items.some(function (i) { return i.unit == null; });
+
+    var card = el('div', 'ord-card');
+    var head = el('div', 'ord-head');
+    var logo = el('img'); logo.src = 'assets/img/logo.png'; logo.alt = 'PinkCotton';
+    head.appendChild(logo);
+    head.appendChild(el('b', null, 'PinkCotton'));
+    card.appendChild(head);
+
+    card.appendChild(el('h1', 'ord-title', 'ملخص الطلب'));
+    var dateTxt = data.head.date;
+    try {
+      var d = new Date(data.head.date + 'T12:00:00');
+      if (!isNaN(d.getTime())) dateTxt = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) {}
+    card.appendChild(el('p', 'ord-date', 'التاريخ: ' + dateTxt));
+
+    items.forEach(function (i) {
+      var line = el('div', 'ord-line');
+      var thumb = el('div', 'ord-thumb');
+      var src = imgSrc(i.photo);
+      if (src) {
+        var im = el('img'); im.src = src; im.alt = ''; im.loading = 'lazy';
+        im.onerror = function () { thumb.textContent = 'مفيش صورة'; };
+        thumb.appendChild(im);
+      } else {
+        thumb.textContent = 'مفيش صورة';
+      }
+      line.appendChild(thumb);
+
+      var info = el('div', 'ord-info');
+      info.appendChild(el('span', 'ord-name', i.name));
+      info.appendChild(el('span', 'ord-meta', 'المقاس: ' + i.size + (i.opt ? ' — ' + i.opt : '') + ' × ' + i.qty));
+      if (i.code) info.appendChild(el('span', 'ord-code', i.code));
+      info.appendChild(el('span', 'ord-price', i.unit == null ? 'السعر على الواتساب' : money(i.unit * i.qty) + ' جنيه'));
+      line.appendChild(info);
+      card.appendChild(line);
+    });
+
+    var sum = el('div', 'ord-sum');
+    sum.appendChild(el('span', null, 'الإجمالي'));
+    sum.appendChild(el('b', null, total > 0 ? money(total) + ' جنيه' : 'السعر على الواتساب'));
+    card.appendChild(sum);
+    if (hasAsk) card.appendChild(el('p', 'ord-note', 'الإجمالي غير شامل الأصناف اللي سعرها على الواتساب، وهنبعتهالك في نفس المحادثة.'));
+
+    var waText = buildText(data, total, hasAsk);
+    var btn = el('a', 'ord-btn');
+    btn.href = 'https://wa.me/' + data.head.wa + '?text=' + encodeURIComponent(waText);
+    btn.target = '_blank';
+    btn.rel = 'noopener';
+    btn.innerHTML = WA_ICON + ' ابعت الطلب على واتساب';
+    card.appendChild(btn);
+
+    if (data.head.deposit) card.appendChild(el('p', 'ord-note', 'الدفع: ' + data.head.deposit));
+
+    var back = el('a', 'ord-back', 'روح للمنتجات');
+    back.href = 'shop.html';
+    card.appendChild(back);
+
+    root.innerHTML = '';
+    root.appendChild(card);
+    document.title = 'ملخص الطلب | PinkCotton';
+  }
+
+  function buildText(data, total, hasAsk) {
+    var lines = data.items.map(function (i) {
+      var price = i.unit == null ? 'السعر على الواتساب' : money(i.unit * i.qty) + ' جنيه';
+      return '• ' + i.name + (i.code ? ' [' + i.code + ']' : '') + ' — مقاس ' + i.size
+        + (i.opt ? ' — ' + i.opt : '') + ' × ' + i.qty + ' = ' + price;
+    });
+    var totalTxt = total > 0 ? money(total) + ' جنيه' : '';
+    if (hasAsk && totalTxt) totalTxt += ' (غير شامل الأصناف اللي سعرها على الواتساب)';
+    if (hasAsk && !totalTxt) totalTxt = 'السعر على الواتساب';
+    return 'مرحباً PinkCotton، عايز أطلب:\n' + lines.join('\n') + '\nالإجمالي: ' + totalTxt
+      + (data.head.deposit ? '\nالدفع: ' + data.head.deposit : '');
+  }
+
+  var data = parse();
+  if (!data) bad(); else render(data);
+  var y = document.getElementById('year');
+  if (y) y.textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
