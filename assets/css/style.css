@@ -68,26 +68,28 @@ button{font-family:inherit}
 .hero-slides{position:absolute;inset:0;z-index:0}
 .hero-slide{position:absolute;inset:0;background-size:cover;background-position:50% 28%;background-repeat:no-repeat;opacity:0;transition:opacity .9s ease}
 .hero-slide.is-on{opacity:1}
-/* framing: keep the bedding, not the headboard, inside the visible band */
-.hero-slide:nth-child(1){background-position:50% 61.5%}
-.hero-slide:nth-child(2){background-position:50% 68.4%}
-.hero-slide:nth-child(3){background-position:50% 68.4%}
+/* framing: zoom onto the printed fabric, not the whole bed */
+.hero-slide{background-size:200% auto}
+.hero-slide:nth-child(1){background-position:50% 70%}
+.hero-slide:nth-child(2){background-position:50% 76%}
+.hero-slide:nth-child(3){background-position:50% 76%}
 @media (min-width:768px){
-  .hero-slide:nth-child(1){background-position:50% 73%}
+  .hero-slide{background-size:cover}
+  .hero-slide:nth-child(1){background-position:50% 70%}
   .hero-slide:nth-child(2){background-position:50% 75.5%}
   .hero-slide:nth-child(3){background-position:50% 77%}
 }
 .hero-dots{position:absolute;top:14px;left:14px;display:flex;direction:ltr;gap:7px;z-index:3}
 .hero-dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.85);padding:0;background:rgba(51,12,23,.45);cursor:pointer;transition:width .25s,background .25s}
 .hero-dots button.is-on{width:22px;border-radius:99px;background:var(--band)}
-.hero-veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(51,12,23,.88) 0%,rgba(51,12,23,.60) 36%,rgba(51,12,23,.16) 70%,rgba(51,12,23,.03) 100%)}
-.hero-in{position:relative;padding:26px 16px 24px;color:#fdf6f7}
+.hero-veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(51,12,23,.74) 0%,rgba(51,12,23,.50) 36%,rgba(51,12,23,.14) 70%,rgba(51,12,23,0) 100%)}
+.hero-in{position:relative;padding:26px 16px 24px;color:#fdf6f7;text-shadow:0 1px 2px rgba(0,0,0,.5),0 2px 12px rgba(51,12,23,.8);background:linear-gradient(to top,rgba(51,12,23,.42) 0%,rgba(51,12,23,.26) 62%,rgba(51,12,23,0) 100%)}
 .hero-kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.5px;color:var(--on-brand);border:1px solid rgba(248,221,229,.45);border-radius:99px;padding:4px 10px}
 .hero h1{margin:10px 0 0;font-size:25px;line-height:1.26;font-weight:800;letter-spacing:-.3px;color:#fff}
 .hero h1 em{font-style:normal;color:var(--on-brand)}
 .hero p{margin:8px 0 0;font-size:13px;line-height:1.55;color:#f0dde3;max-width:34ch}
 .hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.hero .btn{min-height:44px;padding:0 18px;font-size:13.5px;border-radius:12px}
+.hero .btn{min-height:44px;padding:0 18px;font-size:13.5px;border-radius:12px;text-shadow:none}
 .hero + .sec{padding-top:24px}
 
 /* ---------- buttons ---------- */
@@ -146,7 +148,8 @@ button{font-family:inherit}
 .story{background:var(--brand);color:#f7e6ea;padding:0}
 .story .wrap{display:grid;gap:0;padding:0}
 .story-art{position:relative}
-.story-art img{width:100%;height:250px;object-fit:cover;object-position:50% 70%}
+.story-art picture{display:block}
+.story-art img{width:100%;height:250px;object-fit:cover;object-position:50% 24%}
 .story-txt{padding:26px 16px 30px}
 .story-txt h2{margin:0;font-size:24px;line-height:1.4;font-weight:800;color:#fff}
 .story-txt h2 em{font-style:normal;color:var(--on-brand)}
@@ -199,8 +202,8 @@ button{font-family:inherit}
 /* ---------- tablet / desktop ---------- */
 @media (min-width:768px){
   .hero{min-height:410px;align-items:center}
-  .hero-veil{background:linear-gradient(to left,rgba(51,12,23,.86) 0%,rgba(51,12,23,.62) 36%,rgba(51,12,23,.16) 66%,rgba(51,12,23,.03) 100%)}
-  .hero-in{padding:40px 24px;max-width:600px;margin-inline-end:auto}
+  .hero-veil{background:linear-gradient(to left,rgba(51,12,23,.82) 0%,rgba(51,12,23,.60) 38%,rgba(51,12,23,.22) 68%,rgba(51,12,23,0) 100%)}
+  .hero-in{padding:40px 24px;max-width:600px;margin-inline-end:auto;background:none}
   .hero h1{font-size:34px}
   .hero p{font-size:14.5px;max-width:36ch}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
