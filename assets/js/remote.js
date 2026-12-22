@@ -20,7 +20,7 @@
     'duviyat': 'coverlet',
     'kafer-lehaf': 'kafer'
   };
-  var OPT_TITLE = { bed: 'الاستيك', kids: 'النوع', quilt: 'الوش', duvet: 'الوش', coverlet: 'الوش', kafer: 'الوش' };
+  var OPT_TITLE = { bed: 'الاستيك', kids: 'النوع', quilt: 'الوش', duvet: 'الوش', coverlet: 'الوش', kafer: 'الوش', 'kuvertat-sharashib': 'اللون' };
 
   function get(path) {
     return fetch(URL + '/rest/v1/' + path, { headers: HEAD }).then(function (r) {

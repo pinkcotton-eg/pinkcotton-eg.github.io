@@ -184,12 +184,16 @@ window.PINKCOTTON = {
       root.querySelectorAll('[data-pdp-size]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-pdp-size')) === current));
       });
+      /* لو كل الاختيارات بنفس السعر (زي الألوان)، نكتب الاسم بس بدل ما نكرر السعر ١٩ مرة */
+      var samePrice = (p.opts || []).every(function (_, k) {
+        return linePrice(p, current, k) === linePrice(p, current, 0);
+      });
       root.querySelectorAll('[data-pdp-opt]').forEach(function (b) {
         var n = Number(b.getAttribute('data-pdp-opt'));
         var o = p.opts[n] || { label: '', add: 0 };
         b.setAttribute('aria-pressed', String(n === currentOpt));
         /* السعر النهائي لكل اختيار، مش الزيادة بس — عشان الاختيار يبقى واضح */
-        b.textContent = p.onRequest
+        b.textContent = p.onRequest || samePrice
           ? o.label
           : o.label + ' — ' + money(linePrice(p, current, n)) + ' ' + CFG.currency;
       });
