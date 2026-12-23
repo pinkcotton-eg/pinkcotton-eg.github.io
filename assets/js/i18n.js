@@ -244,7 +244,7 @@ window.PC_I18N = (function () {
       'cartTitle': 'Cart',
       'item1': '1 item',
       'itemN': '{n} items',
-      'size': 'Size ',
+      'size': 'Size: ',
       'remove': 'Remove from cart',
       'total': 'Total',
       'askNote': 'Some items are priced on WhatsApp. We will send their price in the same chat.',
@@ -272,7 +272,7 @@ window.PC_I18N = (function () {
       'orderTotal': 'Total: ',
       'orderPay': 'Payment: ',
       'orderLink': 'Order with photos: ',
-      'orderSize': ' — size ',
+      'orderSize': ' — ',
       'askShort': 'price on WhatsApp',
       'askTotalNote': ' (does not include items priced on WhatsApp)',
       'orderCount': '{n} items, total ',
@@ -404,10 +404,15 @@ window.PC_I18N = (function () {
     if (!isEN) return s;
     return OPT_TITLE[s] || s;
   }
+  /* المقاس بيظهر دايمًا إنه مقاس سرير: «سرير 160×200» / "Bed 160×200".
+     المقاسات اللي مش أرقام (لحاف كبير، مقاس واحد) بتفضل زي ما هي. */
+  function isBedSize(s) { return /\d\s*[×x]\s*\d/.test(s); }
   function sizeLabel(s) {
     s = trim(s);
-    if (!isEN) return s;
-    return SIZES[s] || s;
+    if (!s) return s;
+    var core = isEN ? (SIZES[s] || s) : s;
+    if (!isBedSize(core)) return core;
+    return (isEN ? 'Bed ' : 'سرير ') + core;
   }
   function fabric(s) {
     s = trim(s);
