@@ -29,7 +29,7 @@
     cards.forEach(function(c, i){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'rv-dot';
-      b.setAttribute('aria-label', 'صورة ' + (i + 1));
+      b.setAttribute('aria-label', window.PC_I18N ? window.PC_I18N.t('photo', { n: i + 1 }) : ('صورة ' + (i + 1)));
       b.addEventListener('click', function(){ go(i); });
       dotsWrap.appendChild(b); dots.push(b);
     });

@@ -5,7 +5,8 @@
   function cur(){ return root.getAttribute('data-theme')==='dark' ? 'dark' : 'light'; }
   function sync(){
     var dark = cur()==='dark';
-    var label = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+    var I = window.PC_I18N;
+    var label = dark ? (I ? I.t('themeLight') : 'الوضع النهاري') : (I ? I.t('themeDark') : 'الوضع الليلي');
     var m = document.querySelector('meta[name="theme-color"]');
     if(m) m.setAttribute('content', dark ? '#120e11' : '#cd9a90');
     var bs = document.querySelectorAll('[data-theme-btn]');

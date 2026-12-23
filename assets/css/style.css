@@ -424,3 +424,27 @@ button.brand,button.cattile,button.mini,button.sec-link,button.pdp-back,button.c
 :root[data-theme="dark"] .om-lead{color:var(--heading);background:var(--band-soft);border-color:var(--border)}
 :root[data-theme="dark"] .rv-dot{background:rgba(247,230,225,.22)}
 :root[data-theme="dark"] .hero-dots button{border-color:rgba(247,230,225,.7)}
+
+/* ---------- اللغة: زرار التبديل + الوضع الإنجليزي (LTR) ---------- */
+.lang-btn{font:inherit;font-size:11.5px;font-weight:800;letter-spacing:.4px;line-height:1;cursor:pointer;padding:0;color:var(--accent)}
+.lang-btn[data-lang="en"]{font-size:15px;font-weight:700;letter-spacing:0}
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] .brand-name{letter-spacing:0}
+html[dir="ltr"] .pdp-opt .size,html[dir="ltr"] .cart-line-total{direction:ltr}
+html[dir="ltr"] .rv-arrow--next{left:auto;right:-8px}
+html[dir="ltr"] .rv-arrow--prev{right:auto;left:-8px}
+@media (min-width:768px){
+  html[dir="ltr"] .hero-veil{background:linear-gradient(to right,rgba(51,12,23,.82) 0%,rgba(51,12,23,.60) 38%,rgba(51,12,23,.22) 68%,rgba(51,12,23,0) 100%)}
+}
+/* الموبايل الضيق: تصغير بسيط عشان زرار اللغة يدخل مع باقي الأزرار */
+@media (max-width:430px){
+  .hdr .wrap{gap:8px;padding:0 12px}
+  .brand{gap:10px}
+  .brand-logo{height:50px}
+  .brand-name{font-size:19px}
+  .hdr-right{gap:6px}
+  .ico{width:38px;height:38px;border-radius:12px}
+  .ico svg{width:19px;height:19px}
+}
+html[dir="ltr"] .card-buy .qty,html[dir="ltr"] .cart-row .qty{flex-direction:row-reverse}
+.lang-btn[data-lang="en"]{font-size:17px}
