@@ -8,13 +8,13 @@
 <meta name="robots" content="noindex">
 <title>ملخص الطلب | PinkCotton</title>
 <meta name="theme-color" content="#cd9a90">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=58">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=58">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-180.png?v=58">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=59">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=59">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-180.png?v=59">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=58">
+<link rel="stylesheet" href="assets/css/style.css?v=59">
 <style>
   .ord{max-width:640px;margin:0 auto;padding:18px 16px 40px}
   .ord-head{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
@@ -50,7 +50,7 @@
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="PinkCotton">
       <span class="brand-name">PinkCotton</span>
-      <img class="brand-logo" src="assets/img/logo-badge-192.png?v=58" alt="" width="192" height="175">
+      <img class="brand-logo" src="assets/img/logo-badge-192.png?v=59" alt="" width="192" height="175">
     </a>
     <div class="hdr-right">
       <button class="ico theme-btn" type="button" data-theme-btn aria-label="الوضع الليلي" aria-pressed="false" title="الوضع الليلي">
@@ -75,7 +75,7 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n.js?v=58"></script>
+<script src="assets/js/i18n.js?v=59"></script>
 <script>
 (function () {
   var I = window.PC_I18N;
@@ -105,8 +105,8 @@
     var txt;
     try { txt = unb64url(m[1]); } catch (e) { return null; }
     var parts = txt.split('|');
-    if (parts.length < 4 || parts[0] !== '1') return null;
-    var head = { date: parts[1], wa: parts[2], deposit: parts[3] };
+    if (parts.length < 4 || (parts[0] !== '1' && parts[0] !== '2')) return null;
+    var head = { v: parts[0], date: parts[1], wa: parts[2], deposit: parts[3] };
     var items = parts.slice(4).map(function (row) {
       var f = row.split('~');
       if (f.length < 7) return null;
@@ -125,6 +125,17 @@
     if (!items.length || items.some(function (x) { return !x; })) return null;
     if (!/^\d+$/.test(head.wa || '')) return null;
     return { head: head, items: items };
+  }
+
+  /* سطر الدفع: اللينك بيشيل توكن محايد ('d50') أو نص مخصص ('c:...')،
+     والنص بيتكتب هنا بلغة الصفحة وقت العرض. لينكات قديمة (v1) كانت
+     بتشيل النص العربي زي ما هو، فبنعاملها على إنها السطر الافتراضي. */
+  function depositText(head) {
+    var raw = String(head.deposit || '');
+    if (!raw) return '';
+    if (head.v === '2') return raw.indexOf('c:') === 0 ? raw.slice(2) : t('deposit');
+    if (I && I.tAr && raw === I.tAr('deposit')) return t('deposit');
+    return raw;
   }
 
   function money(n) { return Number(n).toLocaleString('en-US'); }
@@ -198,7 +209,7 @@
     btn.innerHTML = WA_ICON + ' ' + t('sendOrder');
     card.appendChild(btn);
 
-    if (data.head.deposit) card.appendChild(el('p', 'ord-note', t('orderPay') + data.head.deposit));
+    if (depositText(data.head)) card.appendChild(el('p', 'ord-note', t('orderPay') + depositText(data.head)));
 
     var back = el('a', 'ord-back', t('goProducts'));
     back.href = I ? I.href('shop.html') : 'shop.html';
@@ -219,7 +230,7 @@
     if (hasAsk && totalTxt) totalTxt += t('askTotalNote');
     if (hasAsk && !totalTxt) totalTxt = t('askPrice');
     return t('orderHead') + '\n' + lines.join('\n') + '\n' + t('orderTotal') + totalTxt
-      + (data.head.deposit ? '\n' + t('orderPay') + data.head.deposit : '');
+      + (depositText(data.head) ? '\n' + t('orderPay') + depositText(data.head) : '');
   }
 
   var data = parse();
@@ -228,6 +239,6 @@
   if (y) y.textContent = new Date().getFullYear();
 })();
 </script>
-<script src="assets/js/theme.js?v=58"></script>
+<script src="assets/js/theme.js?v=59"></script>
 </body>
 </html>

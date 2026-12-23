@@ -13,6 +13,8 @@ window.PINKCOTTON = {
 
 (function () {
   var CFG = window.PINKCOTTON;
+  /* سطر الدفع الافتراضي وقت التحميل — بنقارن بيه عشان نعرف إذا كان الأدمن غيّره. */
+  var DEFAULT_DEPOSIT = String(CFG.deposit || '');
   /* طبقة اللغة: عربي افتراضي، إنجليزي بالتبديل. لو الملف مش محمّل بنرجع للنص زي ما هو. */
   var I = window.PC_I18N || {
     isEN: false, t: function (k) { return k; },
@@ -24,6 +26,13 @@ window.PINKCOTTON = {
   };
   function cur() { return I.currency(); }
   function depositNote() { return (I.isEN || !CFG.deposit) ? I.t('deposit') : CFG.deposit; }
+  /* التوكن اللي بيمشي في اللينك: 'd50' = سطر الدفع الافتراضي (بيترجم وقت العرض)،
+     'c:' + نص = سطر مخصص من الإعدادات (بيتعرض زي ما هو). */
+  function depositToken() {
+    var d = String(CFG.deposit || '');
+    if (!d || d === DEFAULT_DEPOSIT) return 'd50';
+    return 'c:' + d;
+  }
   var PRODUCTS = window.PINKCOTTON_PRODUCTS || [];
   var CATS = window.PINKCOTTON_CATEGORIES || [];
   var IMG = 'assets/img/';
@@ -358,7 +367,7 @@ window.PINKCOTTON = {
     var items = readCart();
     var d = new Date();
     var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    var head = ['1', day, CFG.whatsapp, CFG.deposit || ''].join('|');
+    var head = ['2', day, CFG.whatsapp, depositToken()].join('|');
     var rows = items.map(function (l) {
       var p = findProduct(l.id);
       var s = p.sizes[l.size] || p.sizes[0];

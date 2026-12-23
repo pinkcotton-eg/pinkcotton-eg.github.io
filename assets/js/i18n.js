@@ -526,6 +526,7 @@ window.PC_I18N = (function () {
     isEN: isEN,
     dir: isEN ? 'ltr' : 'rtl',
     t: t,
+    tAr: function (k) { return S.ar[k] == null ? k : S.ar[k]; },
     name: name,
     catName: catName,
     optLabel: optLabel,
