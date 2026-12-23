@@ -266,6 +266,13 @@ window.PINKCOTTON_PRODUCTS = [
   { id:'ks-sharashib-sada', code:'PC-KS-101', cat:'kuvertat-sharashib', set:'ks-sharashib', name:'كوفرتة شراشيب سادة', label:'قطن', image:'https://pbhwzkqjfgedulffrttc.supabase.co/storage/v1/object/public/product-photos/products/ks-sharashib-colours-labeled4.jpg', sizes:[{label:'مقاس واحد',price:650}], optsTitle:'اللون', opts:[{label:'أزرق باهت',add:0},{label:'روز غامق',add:0},{label:'أوف وايت',add:0},{label:'بنفسجي',add:0},{label:'أزرق رمادي',add:0},{label:'بيج',add:0},{label:'بترولي',add:0},{label:'موف',add:0},{label:'رمادي',add:0},{label:'أسود',add:0},{label:'كراميل',add:0},{label:'تركواز',add:0},{label:'أخضر غامق',add:0},{label:'وردي',add:0},{label:'لبني فاتح',add:0},{label:'سماوي',add:0},{label:'بمبي فاتح',add:0},{label:'أزرق',add:0},{label:'أصفر خردلي',add:0}], desc:'كوفرتة شراشيب سادة بـ650 جنيه. اختار اللون اللي يعجبك. حسب المتاح، يتم التأكيد على الواتساب.', gallery:['https://pbhwzkqjfgedulffrttc.supabase.co/storage/v1/object/public/product-photos/products/ks-sharashib-colours-labeled4.jpg'] },
 ];
 
+/* محتويات الطقم — بتظهر سطر صغير تحت اسم المنتج في الكارت وصفحة المنتج.
+   المفتاح أول 6 حروف من الكود: PC-SH- = ملايات سرير، PC-KD- = ملايات أطفال. */
+window.PINKCOTTON_CONTENTS = {
+  'PC-SH-': 'ملاية سرير و2 غطاء خدادية و1 غطاء مخدة طويلة',
+  'PC-KD-': '2 ملاية و2 غطاء خدادية و2 غطاء مخدة طويلة'
+};
+
 window.PINKCOTTON_CATEGORIES = [
   { id:'bed', name:'ملايات', image:'products/p07.jpg', gallery:['products/p07.jpg'] },
   { id:'kids', name:'أطفال', image:'products/p16.jpg', gallery:['products/p16.jpg'] },

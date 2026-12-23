@@ -135,6 +135,7 @@ button{font-family:inherit}
 .card-body{padding:11px 12px 13px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card-label{align-self:flex-start;font-size:10px;color:var(--accent);background:var(--band-soft);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-weight:700}
 .card-name{font-size:14px;font-weight:700;line-height:1.45;margin:0;color:var(--heading)}
+.card-contents{font-size:10px;line-height:1.4;color:var(--text-2);margin:-2px 0 0}
 .card-sizes{display:flex;flex-wrap:wrap;gap:5px}
 .size{border:1px solid var(--border);background:#fdfaf8;color:var(--text-2);font-size:11px;padding:4px 7px;border-radius:8px;min-height:28px;direction:ltr;unicode-bidi:isolate;cursor:pointer}
 .size[aria-pressed="true"]{border-color:var(--accent);background:var(--band);color:var(--heading);font-weight:700}
@@ -253,6 +254,7 @@ button{font-family:inherit}
 .pdp-info{display:flex;flex-direction:column;gap:10px}
 .pdp-desc{margin:2px 0 0;font-size:13px;color:var(--text-2);line-height:1.8}
 .pdp-name{margin:0;font-size:23px;font-weight:800;color:var(--heading);line-height:1.4}
+.pdp-contents{font-size:13px;line-height:1.5;color:var(--text-2);margin:2px 0 0}
 .pdp-note{margin:2px 0 0;font-size:12.5px;color:var(--text-2);line-height:1.75}
 .price .ask{font-size:12px;font-weight:700;color:var(--accent)}
 .pdp-buy .price .ask{font-size:16px}

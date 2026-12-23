@@ -72,6 +72,11 @@ window.PINKCOTTON = {
 
   var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.7.1-.3-.2-1.2-.5-2.3-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3 1 2.7.8 3.2.7.5 0 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.2-.3-.2-.6-.4z"/><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.9L2.2 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.6a7.9 7.9 0 0 1-4-1.1l-.3-.2-3 .8.8-2.9-.2-.3a7.9 7.9 0 1 1 6.7 3.7z"/></svg>';
 
+  function contentsOf(p) {
+    var m = window.PINKCOTTON_CONTENTS || {};
+    return m[String(p.code || '').slice(0, 6)] || '';
+  }
+
   function card(p) {
     var sizes = p.sizes.map(function (s, i) {
       return '<button type="button" class="size" data-size="' + i + '" aria-pressed="' + (i === 0) + '">' + s.label + '</button>';
@@ -84,6 +89,7 @@ window.PINKCOTTON = {
       + '<div class="card-body">'
       + '<span class="card-label">' + p.label + '</span>'
       + '<h3 class="card-name"><a class="name-btn" href="' + link + '">' + p.name + '</a></h3>'
+      + (contentsOf(p) ? '<p class="card-contents">' + contentsOf(p) + '</p>' : '')
       + (p.code ? '<span class="pcode">' + p.code + '</span>' : '')
       + '<div class="card-sizes">' + sizes + '</div>'
       + '<div class="price">' + priceHTML(p, 0, 0) + '</div>'
@@ -154,6 +160,7 @@ window.PINKCOTTON = {
       + '<div class="pdp-info">'
       + '<span class="card-label">' + p.label + '</span>'
       + '<h1 class="pdp-name">' + p.name + '</h1>'
+      + (contentsOf(p) ? '<p class="pdp-contents">' + contentsOf(p) + '</p>' : '')
       + (p.code ? '<span class="pcode pcode-lg">' + p.code + '</span>' : '')
       + (p.desc ? '<p class="pdp-desc">' + p.desc + '</p>' : '')
       + (p.sizes.length > 1 ? '<div class="card-sizes">' + p.sizes.map(function (s, n) {
